@@ -59,6 +59,15 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 .bad .err{display:block}.bad input{border-color:#b3261e}
 #done{display:none;text-align:center;font-size:14px;color:var(--muted);margin:10px 0 0}
 footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
+.prog{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0 14px;margin:0 0 8px}
+.prog p{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--taupe);display:flex;justify-content:space-between;gap:10px}
+.prog p b{font-weight:500;color:var(--muted)}
+.track{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;width:25%;background:var(--gold);transition:width .3s}
+.step{display:none}.step.on{display:block}
+.prev{flex:0 0 auto;padding:0 18px;background:var(--sand);color:var(--ink);border:1px solid var(--line)}
+.next{background:var(--taupe);color:#fff}
+[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -71,7 +80,10 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
  <p class="sig">Cuisine marocaine et internationale</p>
 </header>
 
+<div class="prog"><p><span id="pt">Étape 1 sur 4</span><b id="pn">Vous et votre événement</b></p><div class="track"><i id="pb"></i></div></div>
+
 <form id="f" novalidate>
+<div class="step on" data-n="Vous et votre événement">
 <section data-s="Vos coordonnées">
  <h2><span>1</span>Vos coordonnées</h2>
  <div class="q" id="q-nom"><label for="nom">Nom et prénom <span class="req">*</span></label><input type="text" id="nom" data-l="Nom" autocomplete="name"><p class="err">Merci d'indiquer votre nom.</p></div>
@@ -94,7 +106,11 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
  <div class="q"><span class="lab">Intérieur ou extérieur ?</span><div class="chips" data-l="Intérieur / extérieur" data-o="Intérieur|Extérieur|Les deux" data-t="radio"></div></div>
  <div class="q"><label for="acc">Accès (étage, ascenseur, parking pour livraison)</label><input type="text" id="acc" data-l="Accès"></div>
  <div class="q"><span class="lab">Une cuisine ou un espace office est-il disponible sur place ?</span><div class="chips" data-l="Cuisine sur place" data-o="Oui|Non|Je ne sais pas" data-t="radio"></div></div>
+ <div class="q"><span class="lab">Autres événements liés à prévoir (henné, fiançailles…) ?</span><div class="chips" data-l="Autres événements liés" data-o="Oui|Non" data-t="radio"></div></div>
+ <div class="q"><label for="lies">Si oui, lesquels et à quelles dates ?</label><input type="text" id="lies" data-l="Événements liés (détail)"></div>
 </section>
+</div>
+<div class="step" data-n="Invités et formule">
 
 <section data-s="Vos invités">
  <h2><span>3</span>Vos invités</h2>
@@ -110,6 +126,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
  <div class="q"><span class="lab">Niveau de prestation</span><div class="chips tier" data-l="Niveau" data-t="radio"
   data-o="Essentielle~l'essentiel, bien fait|Signature~la plus demandée, plus de choix et d'options|Prestige~complète et haut de gamme|Je souhaite être conseillé"></div></div>
 </section>
+</div>
+<div class="step" data-n="Menu et options">
 
 <section data-s="Votre menu">
  <h2><span>5</span>Votre menu</h2>
@@ -117,6 +135,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
  <div class="q"><span class="lab">Entrée</span><div class="chips" data-l="Entrée" data-o="Salades|Pastilla|Salades et pastilla" data-t="radio"></div></div>
  <div class="q"><span class="lab">Nombre de plats principaux</span><div class="chips" data-l="Plats principaux" data-o="Un plat|Deux plats" data-t="radio"></div></div>
  <div class="q"><span class="lab">Dessert</span><div class="chips" data-l="Dessert" data-o="Fruits standard|Entremets|Glace" data-t="checkbox"></div></div>
+ <div class="q"><span class="lab">Fin de soirée</span><div class="chips" data-l="Fin de soirée" data-o="Pièce montée" data-t="checkbox"></div></div>
+ <div class="q"><label for="parts">Pièce montée : nombre de parts</label><input type="number" id="parts" data-l="Pièce montée (parts)" inputmode="numeric" min="1"></div>
  <div class="q"><label for="inc">Plats incontournables pour vous</label><textarea id="inc" data-l="Plats incontournables"></textarea></div>
  <div class="q"><label for="evi">Plats ou ingrédients à éviter</label><textarea id="evi" data-l="À éviter"></textarea></div>
 </section>
@@ -125,6 +145,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
  <h2><span>6</span>Services et options</h2>
  <div class="q"><div class="chips" data-l="Options" data-t="checkbox" data-o="Personnel de service (serveurs)|Maître d'hôtel|Vaisselle et nappage|Vaisselle et nappage haut de gamme|Mobilier (tables, chaises)|Mobilier haut de gamme|Décoration florale naturelle des tables|Décoration florale artificielle des tables|Cérémonie du thé|Bar à mocktails|Station café (espresso, cappuccino)|Buffet de desserts|Autre"></div></div>
 </section>
+</div>
+<div class="step" data-n="Budget et derniers détails">
 
 <section data-s="Votre budget">
  <h2><span>7</span>Votre budget</h2>
@@ -146,16 +168,20 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
  <h2><span>9</span>Informations complémentaires</h2>
  <div class="q"><label for="th">Thème ou couleurs de l'événement</label><input type="text" id="th" data-l="Thème / couleurs"></div>
  <div class="q"><label for="pr">Autres prestataires déjà retenus (salle, décorateur, orchestre…)</label><input type="text" id="pr" data-l="Autres prestataires"></div>
+ <div class="q"><label for="dp">Date à laquelle vous souhaitez recevoir notre proposition</label><input type="date" id="dp" data-l="Proposition souhaitée pour le"></div>
  <div class="q"><label for="rq">Remarques ou demandes particulières</label><textarea id="rq" data-l="Remarques"></textarea></div>
 </section>
+</div>
 </form>
 
 <footer>Andaluz Traiteur — enseigne commerciale de la société Novactus SARL<br>WhatsApp : +212 6 68 64 05 40 · Instagram @andaluztraiteur</footer>
 </div>
 
 <div class="bar"><div class="in">
- <a class="btn go" id="send" href="https://wa.me/212668640540">Envoyer sur WhatsApp</a>
- <button class="btn copy" type="button" id="cp">Copier</button>
+ <button class="btn prev" type="button" id="prev" hidden>Retour</button>
+ <button class="btn next" type="button" id="next">Suivant</button>
+ <a class="btn go" id="send" href="https://wa.me/212668640540" hidden>Envoyer sur WhatsApp</a>
+ <button class="btn copy" type="button" id="cp" hidden>Copier</button>
 </div><p id="done"></p></div>
 
 <script>
@@ -190,15 +216,28 @@ function build(){
  });
  return out.join('\n');
 }
+const steps=[...document.querySelectorAll('.step')];let cur=0;
+const prevB=document.getElementById('prev'),nextB=document.getElementById('next'),cpB=document.getElementById('cp');
+function show(i){
+ cur=i;steps.forEach((s,k)=>s.classList.toggle('on',k===i));
+ const last=i===steps.length-1;
+ document.getElementById('pt').textContent=`Étape ${i+1} sur ${steps.length}`;
+ document.getElementById('pn').textContent=steps[i].dataset.n;
+ document.getElementById('pb').style.width=((i+1)/steps.length*100)+'%';
+ prevB.hidden=i===0;nextB.hidden=last;send.hidden=!last;cpB.hidden=!last;
+ window.scrollTo({top:0});
+}
 function check(){
  let ok=true;
  [['nom','q-nom'],['tel','q-tel']].forEach(([i,q])=>{
   const bad=!document.getElementById(i).value.trim();
   document.getElementById(q).classList.toggle('bad',bad);
-  if(bad&&ok){ok=false;document.getElementById(i).focus();document.getElementById(q).scrollIntoView({block:'center'})}
+  if(bad&&ok){ok=false;if(cur!==0)show(0);document.getElementById(i).focus();document.getElementById(q).scrollIntoView({block:'center'})}
  });
  return ok;
 }
+nextB.addEventListener('click',()=>{if(cur===0&&!check())return;show(cur+1)});
+prevB.addEventListener('click',()=>show(cur-1));
 const send=document.getElementById('send'),done=document.getElementById('done');
 const refresh=()=>{send.href=`https://wa.me/${PHONE}?text=${encodeURIComponent(build())}`};
 document.getElementById('f').addEventListener('input',refresh);
