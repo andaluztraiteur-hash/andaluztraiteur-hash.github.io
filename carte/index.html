@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,sy
 header{text-align:center;padding:24px 0 20px;border-bottom:1px solid var(--gold)}
 h1{font:500 clamp(36px,9vw,50px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 10px;color:#f7f1e6}
 .lead{color:var(--muted);font-size:15px;margin:0 auto;max-width:44ch}
-.tools{position:sticky;top:0;z-index:3;background:var(--bg);padding:2px 0 0;margin:0 0 8px}
+.tools{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 0;margin:0 0 8px}
 .search{position:relative}
 .search input{width:100%;font:16px Montserrat,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:999px;padding:11px 44px 11px 16px;min-height:46px}
 .search input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
@@ -31,7 +31,7 @@ nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:non
 nav::-webkit-scrollbar{display:none}
 nav a{flex:none;color:var(--ink);text-decoration:none;font-size:13px;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
 nav a:focus-visible{outline:2px solid var(--gold)}
-section{scroll-margin-top:70px;padding:26px 0 6px;border-bottom:1px solid var(--line)}
+section{scroll-margin-top:124px;padding:26px 0 6px;border-bottom:1px solid var(--line)}
 h2{font:600 32px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 4px;color:#f7f1e6}
 .orn{display:block;width:44px;height:1px;background:var(--gold);margin:0 0 18px}
 .grp{background:var(--card);border-radius:14px;padding:16px 16px 12px;margin:0 0 14px}
@@ -74,8 +74,9 @@ footer a{color:var(--gold)}
  <h1>Carte des menus</h1>
  <p class="lead">Touchez les plats qui vous font envie. Nous composerons ensuite un menu équilibré selon votre formule.</p>
 </header>
-<div class="tools"><nav id="nav"></nav></div>
+<div class="tools"><div class="search"><input type="search" id="q" placeholder="Rechercher un plat (agneau, saumon…)" aria-label="Rechercher un plat"><button type="button" id="qx" aria-label="Effacer" hidden>×</button></div><nav id="nav"></nav></div>
 <main id="menu"></main>
+<p class="empty" id="empty">Aucun plat ne correspond à votre recherche.</p>
 <footer>Andaluz Traiteur — cuisine marocaine et internationale<br>Enseigne commerciale de la société Novactus SARL · WhatsApp +212 6 68 64 05 40<br><a href="../">Remplir notre fiche de besoins</a></footer>
 </div>
 
@@ -161,6 +162,23 @@ document.getElementById('close').addEventListener('click',()=>{sheet.hidden=true
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true});
 list.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;document.getElementById(b.dataset.k).checked=false;refresh();if(!build().k)sheet.hidden=true});
+const q=document.getElementById('q'),qx=document.getElementById('qx'),empty=document.getElementById('empty');
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filter(){
+ const v=norm(q.value.trim());qx.hidden=!v;let any=false;
+ document.querySelectorAll('section').forEach(sec=>{
+  let secHit=false;
+  sec.querySelectorAll('.grp').forEach(g=>{
+   let gHit=false;
+   g.querySelectorAll('label').forEach(l=>{const hit=!v||norm(l.textContent).includes(v)||norm(g.dataset.h).includes(v);l.style.display=hit?'':'none';gHit=gHit||hit});
+   g.style.display=gHit?'':'none';secHit=secHit||gHit;
+  });
+  sec.style.display=secHit?'':'none';any=any||secHit;
+ });
+ empty.style.display=any?'none':'block';
+}
+q.addEventListener('input',filter);
+qx.addEventListener('click',()=>{q.value='';filter();q.focus()});
 document.getElementById('menu').addEventListener('change',refresh);
 nom.addEventListener('input',refresh);
 refresh();
