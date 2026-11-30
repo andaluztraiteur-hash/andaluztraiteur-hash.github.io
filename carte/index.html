@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,sy
 header{text-align:center;padding:24px 0 20px;border-bottom:1px solid var(--gold)}
 h1{font:500 clamp(36px,9vw,50px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 10px;color:#f7f1e6}
 .lead{color:var(--muted);font-size:15px;margin:0 auto;max-width:44ch}
+.tools[hidden],main[hidden]{display:none}
 .tools{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 0;margin:0 0 8px}
 .search{position:relative}
 .search input{width:100%;font:16px Montserrat,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:999px;padding:11px 44px 11px 16px;min-height:46px}
@@ -62,6 +63,22 @@ h3{font:600 13px/1.3 Montserrat,sans-serif;color:var(--gold);margin:0 0 12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .row button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
 .panel .btn{width:100%}
+.pick{padding:22px 0 6px}
+.pick h2{font-size:28px;margin:0 0 4px}
+.pick p{color:var(--muted);font-size:14px;margin:0 0 14px}
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.forms label{position:relative;cursor:pointer}
+.forms input{position:absolute;opacity:0;inset:0}
+.forms span{display:flex;flex-direction:column;gap:4px;height:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s,background .15s}
+.forms b{font:600 22px/1.1 "Cormorant Garamond",Georgia,serif;color:#f7f1e6}
+.forms small{font-size:12px;color:var(--muted);line-height:1.4}
+.forms input:checked+span{border-color:var(--gold);background:#231f19;box-shadow:inset 0 0 0 1px var(--gold)}
+.forms input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.wait{color:var(--muted);text-align:center;padding:26px 0;font-size:15px}
+.cnt{display:inline-block;margin-left:10px;font:600 12px/1 Montserrat,sans-serif;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:5px 9px;vertical-align:middle}
+.cnt.full{background:var(--gold);color:#0f0e0d}
+.cnt[hidden]{display:none}
+.chips label.off{opacity:.35;pointer-events:none}
 footer{text-align:center;font-size:13px;color:var(--muted);margin-top:28px}
 footer a{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -72,10 +89,13 @@ footer a{color:var(--gold)}
 <div class="wrap">
 <header>
  <h1>Carte des menus</h1>
- <p class="lead">Touchez les plats qui vous font envie. Nous composerons ensuite un menu équilibré selon votre formule.</p>
+ <p class="lead">Choisissez votre formule, puis les plats qui vous font envie. Nous vous confirmerons ensuite le menu et le devis.</p>
 </header>
-<div class="tools"><div class="search"><input type="search" id="q" placeholder="Rechercher un plat (agneau, saumon…)" aria-label="Rechercher un plat"><button type="button" id="qx" aria-label="Effacer" hidden>×</button></div><nav id="nav"></nav></div>
-<main id="menu"></main>
+<div class="pick"><h2>Votre formule</h2><p>Choisissez d'abord votre formule : la carte affichera les plats et le nombre de choix qui y correspondent.</p>
+<div class="forms" id="forms"></div></div>
+<p class="wait" id="wait">Sélectionnez une formule pour découvrir les plats.</p>
+<div class="tools" id="tools" hidden><div class="search"><input type="search" id="q" placeholder="Rechercher un plat (agneau, saumon…)" aria-label="Rechercher un plat"><button type="button" id="qx" aria-label="Effacer" hidden>×</button></div><nav id="nav"></nav></div>
+<main id="menu" hidden></main>
 <p class="empty" id="empty">Aucun plat ne correspond à votre recherche.</p>
 <footer>Andaluz Traiteur — cuisine marocaine et internationale<br>Enseigne commerciale de la société Novactus SARL · WhatsApp +212 6 68 64 05 40<br><a href="../">Remplir notre fiche de besoins</a></footer>
 </div>
@@ -95,40 +115,85 @@ footer a{color:var(--gold)}
 <script>
 {
 const PHONE='212668640540';
+// Chaque plat : "Nom~niveau" — 1 = Essentielle, 2 = Signature, 3 = Prestige (Sur mesure = tout)
 const MENU=[
- {id:'accueil',t:'Accueil des invités',g:[{h:'',i:['Lait et dattes (accueil traditionnel)','Thé à la menthe servi à la théière','Pâtisseries marocaines','Jus frais','Apéritif (briouates, feuilletés salés, verrines)']}]},
+ {id:'accueil',t:'Accueil des invités',g:[{h:'',i:['Thé à la menthe servi à la théière~1','Pâtisseries marocaines~1','Lait et dattes (accueil traditionnel)~2','Jus frais~2','Apéritif (briouates, feuilletés salés, verrines)~3']}]},
  {id:'entrees',t:'Entrées',g:[
-  {h:'Salades marocaines',i:['Salades marocaines aux légumes','Salades marocaines aux abats']},
-  {h:'Entrées chaudes',i:['Pastilla au poulet et amandes','Pastilla aux fruits de mer','Les deux pastillas']},
-  {h:'Salades fraîcheur',i:['Fruits de mer','Wakamé au saumon','Tataki de thon ou de saumon','Carpaccio de saumon','Crevettes à l’avocat et aux agrumes','Ceviche de loup ou de dorade au citron vert','Tartare de saumon à l’avocat','Poulpe grillé aux pommes de terre']},
-  {h:'Salades méditerranéennes',i:['Antipasti à la burrata','Carpaccio de bœuf','Salade riche','Salade mi-royale','Quinoa aux légumes grillés et à la feta','Salade grecque','Figues, chèvre et noix (en saison)','Roquette, parmesan et tomates confites','Taboulé libanais']},
-  {h:'Salades viande et volaille',i:['Poulet au sésame à l’asiatique','Salade thaï au bœuf sauté','Magret de canard fumé à l’orange','Poulet grillé, avocat et mangue','Poulet César revisité','Carpaccio de bœuf à la roquette et au parmesan','Bœuf mariné aux épices et légumes croquants','Dinde fumée, pomme et noix','Gésiers confits sur lit de mesclun','Kefta grillée, pois chiches et herbes fraîches']},
-  {h:'Salades marocaines revisitées',i:['Orange à la cannelle et à l’eau de fleur d’oranger','Betteraves, orange et amandes','Zaalouk en verrine, crème de chèvre','Taktouka et thon grillé','Carottes au cumin, orange et menthe','Lentilles aux épices marocaines','Pois chiches à la chermoula','Courgettes grillées, citron confit et olives','Pastèque, feta et menthe (en été)','Fèves au cumin et à l’huile d’olive']}]},
+  {h:'Salades marocaines',i:['Salades marocaines aux légumes~1','Salades marocaines aux abats~2']},
+  {h:'Entrées chaudes',i:['Pastilla au poulet et amandes~2','Pastilla aux fruits de mer~3','Les deux pastillas~3']},
+  {h:'Salades fraîcheur',i:['Fruits de mer~2','Wakamé au saumon~2','Crevettes à l’avocat et aux agrumes~2','Tataki de thon ou de saumon~3','Carpaccio de saumon~3','Ceviche de loup ou de dorade au citron vert~3','Tartare de saumon à l’avocat~3','Poulpe grillé aux pommes de terre~3']},
+  {h:'Salades méditerranéennes',i:['Salade riche~2','Salade mi-royale~2','Quinoa aux légumes grillés et à la feta~2','Salade grecque~2','Figues, chèvre et noix (en saison)~2','Roquette, parmesan et tomates confites~2','Taboulé libanais~2','Antipasti à la burrata~3','Carpaccio de bœuf~3']},
+  {h:'Salades viande et volaille',i:['Poulet au sésame à l’asiatique~2','Salade thaï au bœuf sauté~2','Poulet grillé, avocat et mangue~2','Poulet César revisité~2','Bœuf mariné aux épices et légumes croquants~2','Dinde fumée, pomme et noix~2','Gésiers confits sur lit de mesclun~2','Kefta grillée, pois chiches et herbes fraîches~2','Magret de canard fumé à l’orange~3','Carpaccio de bœuf à la roquette et au parmesan~3']},
+  {h:'Salades marocaines revisitées',i:['Orange à la cannelle et à l’eau de fleur d’oranger~1','Betteraves, orange et amandes~1','Carottes au cumin, orange et menthe~1','Lentilles aux épices marocaines~1','Pois chiches à la chermoula~1','Fèves au cumin et à l’huile d’olive~1','Taktouka et thon grillé~2','Courgettes grillées, citron confit et olives~2','Pastèque, feta et menthe (en été)~2','Zaalouk en verrine, crème de chèvre~2']}]},
  {id:'premier',t:'Premier plat',g:[
-  {h:'Volaille marocaine',i:['Poulet m’hammer aux olives et citron confit','Poulet farci (vermicelles ou riz aux fruits secs)','Poulet beldi aux olives et citron confit','Poulet aux amandes et oignons caramélisés (tfaya)','Pigeons farcis au vermicelle ou au couscous sucré','Poulet rôti au safran et pommes de terre','Dinde farcie aux fruits secs','Poulet m’qualli au gingembre et au safran']},
-  {h:'Poisson',i:['Tajine de loup à la chermoula et légumes','Dorade royale au four, chermoula et pommes de terre','Pastilla individuelle de poisson et crevettes','Pavé de saumon, sauce safran ou beurre citronné','Crevettes pil-pil']},
-  {h:'Version internationale',i:['Suprême de volaille farci, sauce champignons','Ballotine de poulet aux herbes','Poulet à la crème et aux morilles','Volaille laquée au miel et au sésame']}]},
+  {h:'Volaille marocaine',i:['Poulet m’hammer aux olives et citron confit~1','Poulet farci (vermicelles ou riz aux fruits secs)~1','Poulet rôti au safran et pommes de terre~1','Poulet m’qualli au gingembre et au safran~1','Poulet beldi aux olives et citron confit~2','Poulet aux amandes et oignons caramélisés (tfaya)~2','Dinde farcie aux fruits secs~2','Pigeons farcis au vermicelle ou au couscous sucré~3']},
+  {h:'Poisson',i:['Tajine de loup à la chermoula et légumes~2','Dorade royale au four, chermoula et pommes de terre~2','Pavé de saumon, sauce safran ou beurre citronné~2','Pastilla individuelle de poisson et crevettes~3','Crevettes pil-pil~3']},
+  {h:'Version internationale',i:['Suprême de volaille farci, sauce champignons~2','Ballotine de poulet aux herbes~2','Volaille laquée au miel et au sésame~2','Poulet à la crème et aux morilles~3']}]},
  {id:'deuxieme',t:'Deuxième plat',g:[
-  {h:'Viandes',i:['Tajine de viande aux pruneaux et amandes','Méchoui d’agneau','Épaule d’agneau rôtie','Tangia','Mrouzia aux raisins secs et amandes','Viande aux petits pois et artichauts','Tajine de veau aux coings (en saison) ou aux poires caramélisées','Tajine d’agneau aux abricots secs et amandes','Gigot d’agneau confit aux épices','Souris d’agneau confite au ras el hanout','Tajine de viande aux cardons ou aux artichauts (en saison)','Méchoui de chevreau']},
-  {h:'Spécialités d’agneau',i:['Demi-agneau au feu de bois','Agneau complet','Agneau farci','Épaule d’agneau caramélisée','Souris d’agneau caramélisée','Rôti d’agneau en steak']},
-  {h:'Couscous',i:['Couscous aux sept légumes','Couscous tfaya (oignons caramélisés et raisins secs)','Couscous royal (agneau, poulet, merguez)','Couscous à l’agneau et aux légumes d’hiver','Seffa au poulet ou à la viande']},
-  {h:'Cuisine internationale',i:['Filet de bœuf sauce aux champignons','Volaille rôtie aux herbes','Gratin ou pâtes','Carré d’agneau en croûte d’herbes','Filet de bœuf Wellington','Joue de bœuf confite au jus de raisin','Médaillons de veau sauce aux morilles','Tournedos de bœuf, sauce au poivre']},
-  {h:'Accompagnements',i:['Riz','Légumes de saison','Pommes de terre sautées','Pain maison','Purée de pommes de terre truffée','Gratin dauphinois','Légumes rôtis au miel et au thym','Risotto aux champignons']}]},
- {id:'desserts',t:'Desserts',g:[{h:'',i:['Corbeille de fruits de saison','Salade de fruits frais','Pastilla au lait (jouhara)','Pâtisseries marocaines','Buffet de desserts (mini-pâtisseries, tartelettes, verrines)','Glaces']}]},
- {id:'fin',t:'Fin de soirée',g:[{h:'',i:['Pièce montée']}],n:'Précisez le nombre de parts et le parfum souhaité dans votre message.'},
- {id:'boissons',t:'Boissons',g:[{h:'',i:['Eaux minérales','Sodas','Jus frais','Cocktails de fruits','Thé et café']}]}
+  {h:'Viandes',i:['Tajine de viande aux pruneaux et amandes~1','Viande aux petits pois et artichauts~1','Tajine de viande aux cardons ou aux artichauts (en saison)~1','Méchoui d’agneau~2','Épaule d’agneau rôtie~2','Tangia~2','Mrouzia aux raisins secs et amandes~2','Tajine de veau aux coings (en saison) ou aux poires caramélisées~2','Tajine d’agneau aux abricots secs et amandes~2','Gigot d’agneau confit aux épices~3','Souris d’agneau confite au ras el hanout~3','Méchoui de chevreau~3']},
+  {h:'Spécialités d’agneau',i:['Demi-agneau au feu de bois~3','Agneau complet~3','Agneau farci~3','Épaule d’agneau caramélisée~3','Souris d’agneau caramélisée~3','Rôti d’agneau en steak~3']},
+  {h:'Couscous',i:['Couscous aux sept légumes~1','Couscous tfaya (oignons caramélisés et raisins secs)~1','Couscous à l’agneau et aux légumes d’hiver~1','Seffa au poulet ou à la viande~1','Couscous royal (agneau, poulet, merguez)~2']},
+  {h:'Cuisine internationale',i:['Volaille rôtie aux herbes~1','Gratin ou pâtes~1','Filet de bœuf sauce aux champignons~2','Carré d’agneau en croûte d’herbes~3','Filet de bœuf Wellington~3','Joue de bœuf confite au jus de raisin~3','Médaillons de veau sauce aux morilles~3','Tournedos de bœuf, sauce au poivre~3']},
+  {h:'Accompagnements',free:1,i:['Riz~1','Légumes de saison~1','Pommes de terre sautées~1','Pain maison~1','Gratin dauphinois~2','Légumes rôtis au miel et au thym~2','Risotto aux champignons~2','Purée de pommes de terre truffée~3']}]},
+ {id:'desserts',t:'Desserts',g:[{h:'',i:['Corbeille de fruits de saison~1','Salade de fruits frais~1','Pâtisseries marocaines~1','Entremets~2','Glaces~2','Pastilla au lait (jouhara)~2','Buffet de desserts (mini-pâtisseries, tartelettes, verrines)~3']}]},
+ {id:'fin',t:'Fin de soirée',g:[{h:'',i:['Pièce montée~2']}],n:'Précisez le nombre de parts et le parfum souhaité dans votre message.'},
+ {id:'boissons',t:'Boissons',g:[{h:'',i:['Eaux minérales~1','Sodas~1','Thé et café~1','Jus frais~2','Cocktails de fruits~3']}]}
 ];
+// Formules : niveau de plats accessible et nombre de choix par rubrique (absent = libre)
+const F={
+ E:{n:'Essentielle',d:'L’essentiel, bien fait',t:1,q:{entrees:1,premier:0,deuxieme:1,desserts:1}},
+ S:{n:'Signature',d:'La plus demandée, plus de choix',t:2,q:{entrees:2,premier:1,deuxieme:1,desserts:2}},
+ P:{n:'Prestige',d:'La grande réception, toute la carte',t:3,q:{entrees:3,premier:1,deuxieme:1,desserts:2}},
+ M:{n:'Sur mesure',d:'Toute la carte, sans limite de choix',t:3,q:{}}
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let K=0;
-document.getElementById('nav').innerHTML=MENU.map(m=>`<a href="#${m.id}">${esc(m.t)}</a>`).join('');
-document.getElementById('menu').innerHTML=MENU.map(m=>`<section id="${m.id}" data-t="${esc(m.t)}"><h2>${esc(m.t)}</h2><span class="orn"></span>${
- m.g.map(g=>`<div class="grp" data-h="${esc(g.h)}">${g.h?`<h3>${esc(g.h)}</h3>`:''}<div class="chips">${
-  g.i.map(x=>`<label><input type="checkbox" id="k${K++}" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('')}</div></div>`).join('')
+let K=0,cur=null;
+document.getElementById('forms').innerHTML=Object.entries(F).map(([k,f])=>`<label><input type="radio" name="formule" value="${k}"><span><b>${esc(f.n)}</b><small>${esc(f.d)}</small></span></label>`).join('');
+document.getElementById('nav').innerHTML=MENU.map(m=>`<a href="#${m.id}" data-s="${m.id}">${esc(m.t)}</a>`).join('');
+document.getElementById('menu').innerHTML=MENU.map(m=>`<section id="${m.id}" data-t="${esc(m.t)}"><h2>${esc(m.t)}<span class="cnt" hidden></span></h2><span class="orn"></span>${
+ m.g.map(g=>`<div class="grp" data-h="${esc(g.h)}"${g.free?' data-free="1"':''}>${g.h?`<h3>${esc(g.h)}</h3>`:''}<div class="chips">${
+  g.i.map(x=>{const [v,t]=x.split('~');return `<label><input type="checkbox" id="k${K++}" data-tier="${t}" value="${esc(v)}"><span>${esc(v)}</span></label>`}).join('')}</div></div>`).join('')
 }${m.n?`<p class="note">${esc(m.n)}</p>`:''}</section>`).join('');
 
 const send=document.getElementById('send'),count=document.getElementById('count'),nom=document.getElementById('nom');
+const q=document.getElementById('q'),qx=document.getElementById('qx'),empty=document.getElementById('empty');
+const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const counted=sec=>[...sec.querySelectorAll('.grp:not([data-free]) input')];
+
+function update(){
+ if(!cur)return;
+ const f=F[cur],v=norm(q.value.trim());qx.hidden=!v;let any=false;
+ document.querySelectorAll('section').forEach(sec=>{
+  const lim=f.q[sec.id];
+  const blocked=lim===0;
+  // plats autorisés par la formule
+  sec.querySelectorAll('input').forEach(i=>{const ok=!blocked&&+i.dataset.tier<=f.t;if(!ok)i.checked=false;i.closest('label').dataset.ok=ok?'1':''});
+  // limite de choix
+  const cnt=sec.querySelector('.cnt');
+  if(lim){
+   const c=counted(sec),on=c.filter(i=>i.checked);
+   on.slice(lim).forEach(i=>i.checked=false);
+   const n=Math.min(on.length,lim);
+   c.forEach(i=>i.closest('label').classList.toggle('off',n>=lim&&!i.checked));
+   cnt.hidden=false;cnt.textContent=`${n} sur ${lim}`;cnt.classList.toggle('full',n>=lim);
+  }else{cnt.hidden=true;sec.querySelectorAll('label.off').forEach(l=>l.classList.remove('off'))}
+  // affichage (formule + recherche)
+  let secHit=false;
+  sec.querySelectorAll('.grp').forEach(g=>{
+   let gHit=false;
+   g.querySelectorAll('label').forEach(l=>{const hit=l.dataset.ok&&(!v||norm(l.textContent).includes(v)||norm(g.dataset.h).includes(v));l.style.display=hit?'':'none';gHit=gHit||hit});
+   g.style.display=gHit?'':'none';secHit=secHit||gHit;
+  });
+  sec.style.display=secHit?'':'none';
+  document.querySelector(`nav a[data-s="${sec.id}"]`).style.display=secHit?'':'none';
+  any=any||secHit;
+ });
+ empty.style.display=any?'none':'block';
+ refresh();
+}
 function build(){
  const out=['*Sélection – Carte des menus Andaluz Traiteur*'];
+ if(cur)out.push('Formule : '+F[cur].n);
  const n=nom.value.trim();if(n)out.push('Nom : '+n);
  let k=0;
  document.querySelectorAll('section').forEach(s=>{
@@ -144,42 +209,32 @@ function build(){
 const see=document.getElementById('see'),sheet=document.getElementById('sheet'),list=document.getElementById('list');
 function refresh(){
  const {txt,k}=build();
- count.textContent=k?`${k} plat${k>1?'s':''} sélectionné${k>1?'s':''}`:'Aucun plat sélectionné';
+ count.textContent=k?`${k} plat${k>1?'s':''} sélectionné${k>1?'s':''}`:(cur?'Aucun plat sélectionné':'Choisissez une formule');
  see.disabled=!k;see.textContent=k?`Voir ma sélection (${k})`:'Voir ma sélection';
  send.href=`https://wa.me/${PHONE}?text=${encodeURIComponent(txt)}`;
  if(!sheet.hidden)renderList();
 }
 function renderList(){
- let h='';
+ let h=cur?`<p class="count">Formule : <b style="color:var(--gold)">${esc(F[cur].n)}</b></p>`:'';
  document.querySelectorAll('section').forEach(sec=>{
   const c=[...sec.querySelectorAll('input:checked')];
   if(c.length)h+=`<h3>${esc(sec.dataset.t)}</h3>`+c.map(i=>`<div class="row"><span>${esc(i.value)}</span><button type="button" data-k="${i.id}" aria-label="Retirer ${esc(i.value)}">✕</button></div>`).join('');
  });
- list.innerHTML=h||'<p class="count">Votre sélection est vide.</p>';
+ list.innerHTML=h;
 }
+document.getElementById('forms').addEventListener('change',e=>{
+ cur=e.target.value;
+ document.getElementById('wait').hidden=true;document.getElementById('tools').hidden=false;document.getElementById('menu').hidden=false;
+ update();
+});
 see.addEventListener('click',()=>{renderList();sheet.hidden=false;document.getElementById('close').focus()});
 document.getElementById('close').addEventListener('click',()=>{sheet.hidden=true;see.focus()});
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true});
-list.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;document.getElementById(b.dataset.k).checked=false;refresh();if(!build().k)sheet.hidden=true});
-const q=document.getElementById('q'),qx=document.getElementById('qx'),empty=document.getElementById('empty');
-const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function filter(){
- const v=norm(q.value.trim());qx.hidden=!v;let any=false;
- document.querySelectorAll('section').forEach(sec=>{
-  let secHit=false;
-  sec.querySelectorAll('.grp').forEach(g=>{
-   let gHit=false;
-   g.querySelectorAll('label').forEach(l=>{const hit=!v||norm(l.textContent).includes(v)||norm(g.dataset.h).includes(v);l.style.display=hit?'':'none';gHit=gHit||hit});
-   g.style.display=gHit?'':'none';secHit=secHit||gHit;
-  });
-  sec.style.display=secHit?'':'none';any=any||secHit;
- });
- empty.style.display=any?'none':'block';
-}
-q.addEventListener('input',filter);
-qx.addEventListener('click',()=>{q.value='';filter();q.focus()});
-document.getElementById('menu').addEventListener('change',refresh);
+list.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;document.getElementById(b.dataset.k).checked=false;update();if(!build().k)sheet.hidden=true});
+q.addEventListener('input',update);
+qx.addEventListener('click',()=>{q.value='';update();q.focus()});
+document.getElementById('menu').addEventListener('change',update);
 nom.addEventListener('input',refresh);
 refresh();
 }
