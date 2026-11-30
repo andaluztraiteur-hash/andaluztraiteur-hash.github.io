@@ -20,7 +20,9 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px 140px}
-.hero{background:#8b7d6b;padding:26px 16px;text-align:center}
+.hero{padding:28px 16px 0;text-align:center}
+.hero .lt{display:none}
+@media(prefers-color-scheme:light){.hero .dk{display:none}.hero .lt{display:block}}
 .hero img{display:block;width:min(100%,420px);height:auto;margin:0 auto}
 header{padding:28px 0 24px;text-align:center;border-bottom:1px solid var(--gold);margin-bottom:24px}
 .brand{font:600 15px/1 Montserrat,sans-serif;letter-spacing:.02em;color:var(--taupe);margin:0 0 14px}
@@ -74,7 +76,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
 </style>
 </head>
 <body>
-<div class="hero"><img src="logo.png?v=3" alt="Andaluz Traiteur" width="865" height="212"></div>
+<div class="hero"><img class="dk" src="logo.png?v=3" alt="Andaluz Traiteur" width="865" height="212"><img class="lt" src="logo-pdf.png" alt="Andaluz Traiteur" width="865" height="212"></div>
 <div class="wrap">
 <header>
  <h1>Parlez-nous de votre événement</h1>
