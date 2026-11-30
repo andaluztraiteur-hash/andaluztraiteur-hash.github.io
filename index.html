@@ -183,7 +183,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
  <button class="btn prev" type="button" id="prev" hidden>Retour</button>
  <button class="btn next" type="button" id="next">Suivant</button>
  <a class="btn go" id="send" href="https://wa.me/212668640540" hidden>Envoyer sur WhatsApp</a>
- <button class="btn copy" type="button" id="cp" hidden>Copier</button>
+ <button class="btn copy" type="button" id="cp" hidden>PDF</button>
 </div><p id="done"></p></div>
 
 <script>
@@ -202,21 +202,63 @@ document.getElementById('rank').innerHTML=prio.map((p,i)=>`<label for="r${i}">${
 const val=el=>{
  if(el.type==='date'&&el.value){const [y,m,d]=el.value.split('-');return `${d}/${m}/${y}`}
  return el.value.trim()};
-function build(){
- const out=['*Fiche de recueil des besoins – Andaluz Traiteur*'];
+function collect(){
+ const res=[];
  document.querySelectorAll('section').forEach(s=>{
   const lines=[];
   s.querySelectorAll('[data-l]').forEach(el=>{
    let v='';
    if(el.classList.contains('chips'))v=[...el.querySelectorAll('input:checked')].map(i=>i.value).join(', ');
    else v=val(el);
-   if(v)lines.push(`${el.dataset.l} : ${v}`);
+   if(v)lines.push([el.dataset.l,v]);
   });
   const r=[...s.querySelectorAll('#rank select')].filter(x=>x.value).sort((a,b)=>a.value-b.value).map(x=>`${x.value}. ${x.dataset.p}`);
-  if(r.length)lines.push('Priorités : '+r.join(' / '));
-  if(lines.length)out.push('','*'+s.dataset.s+'*',...lines);
+  if(r.length)lines.push(['Priorités',r.join(' / ')]);
+  if(lines.length)res.push({s:s.dataset.s,lines});
  });
+ return res;
+}
+function build(){
+ const out=['*Fiche de recueil des besoins – Andaluz Traiteur*'];
+ collect().forEach(g=>out.push('','*'+g.s+'*',...g.lines.map(([l,v])=>`${l} : ${v}`)));
  return out.join('\n');
+}
+function loadLib(){
+ return window.jspdf?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement('script');
+  t.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';t.onload=ok;t.onerror=ko;document.head.appendChild(t)});
+}
+function logoData(){
+ return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+  c.getContext('2d').drawImage(im,0,0);ok({d:c.toDataURL('image/png'),r:im.naturalHeight/im.naturalWidth})};im.onerror=()=>ok(null);im.src='logo.png?v=2'});
+}
+const clean=t=>String(t).replace(/[\u2026]/g,'...').replace(/[\u2013\u2014]/g,'-');
+async function makePdf(){
+ await loadLib();
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+ const W=210,M=18,taupe=[139,125,107],gold=[184,155,94],ink=[46,40,35];
+ let y=16;
+ const lg=await logoData();
+ if(lg){const w=78;doc.addImage(lg.d,'PNG',(W-w)/2,y,w,w*lg.r);y+=w*lg.r+8}
+ doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(...ink);
+ doc.text('Fiche de recueil des besoins',W/2,y,{align:'center'});y+=6;
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...taupe);
+ const now=new Date();doc.text(clean('Remplie le '+now.toLocaleDateString('fr-FR')+' - Andaluz Traiteur, cuisine marocaine et internationale'),W/2,y,{align:'center'});y+=4;
+ doc.setDrawColor(...gold);doc.setLineWidth(.4);doc.line(M,y,W-M,y);y+=8;
+ const need=h=>{if(y+h>280){doc.addPage();y=18}};
+ collect().forEach(g=>{
+  need(14);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...taupe);doc.text(clean(g.s),M,y);y+=2;
+  doc.setDrawColor(...gold);doc.setLineWidth(.2);doc.line(M,y,M+40,y);y+=6;
+  g.lines.forEach(([l,v])=>{
+   doc.setFontSize(10);const vl=doc.splitTextToSize(clean(v),W-M*2-58);need(vl.length*5+2);
+   doc.setFont('helvetica','bold');doc.setTextColor(...ink);doc.text(doc.splitTextToSize(clean(l),54),M,y);
+   doc.setFont('helvetica','normal');doc.text(vl,M+58,y);y+=Math.max(vl.length,doc.splitTextToSize(clean(l),54).length)*5+1.5;
+  });
+  y+=4;
+ });
+ const n=doc.getNumberOfPages();
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...taupe);
+  doc.text('Andaluz Traiteur - enseigne commerciale de la société Novactus SARL - WhatsApp +212 6 68 64 05 40',W/2,290,{align:'center'})}
+ return doc;
 }
 const steps=[...document.querySelectorAll('.step')];let cur=0;
 const prevB=document.getElementById('prev'),nextB=document.getElementById('next'),cpB=document.getElementById('cp');
@@ -253,9 +295,17 @@ send.addEventListener('click',e=>{
 });
 document.getElementById('cp').addEventListener('click',async()=>{
  if(!check())return;
- try{await navigator.clipboard.writeText(build());done.textContent='Réponses copiées. Collez-les dans un message WhatsApp au +212 6 68 64 05 40.'}
- catch(_){done.textContent='Copie impossible ici. Utilisez le bouton WhatsApp.'}
- done.style.display='block';
+ cpB.disabled=true;cpB.textContent='...';done.style.display='block';done.textContent='Préparation du PDF…';
+ try{
+  const doc=await makePdf();
+  const nom=(document.getElementById('nom').value.trim()||'client').replace(/[^\p{L}\p{N}]+/gu,'-');
+  const fname=`Fiche-Andaluz-${nom}.pdf`,file=new File([doc.output('blob')],fname,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Fiche Andaluz Traiteur'});
+   done.textContent='Choisissez WhatsApp, puis le contact Andaluz Traiteur (+212 6 68 64 05 40).';
+  }else{doc.save(fname);done.textContent='PDF téléchargé. Envoyez-le sur WhatsApp au +212 6 68 64 05 40.'}
+ }catch(e){done.textContent=e&&e.name==='AbortError'?'Envoi annulé.':'Impossible de créer le PDF ici. Utilisez le bouton WhatsApp.'}
+ cpB.disabled=false;cpB.textContent='PDF';
 });
 refresh();
 }
