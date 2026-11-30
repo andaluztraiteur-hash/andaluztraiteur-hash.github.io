@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andaluz Traiteur – Vos besoins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobre, élégant, professionnel — un traiteur qui écoute
+   IDEA: la fiche de réception d'une maison de réception, sur papier ivoire filet or
+   PICTURE: le formulaire lui-même, une colonne calme, choix en pastilles
+   COLOUR and TYPE: blanc, taupe du logo, sable clair, or champagne ; Cormorant Garamond + Montserrat
+   LAYOUT: une colonne de 640px, sections numérotées en cartes sable, bouton WhatsApp fixe en bas */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1d1a17);--ink:light-dark(#2e2823,#efe8df);--muted:light-dark(#7a6e63,#b3a697);
+--taupe:light-dark(#8b7d6b,#c2b29c);--sand:light-dark(#f4eee4,#2a2520);--line:light-dark(#e3d8c6,#3d362e);
+--gold:light-dark(#b89b5e,#d4bb80);--field:light-dark(#ffffff,#221e1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 140px}
+header{padding:40px 0 24px;text-align:center;border-bottom:1px solid var(--gold);margin-bottom:24px}
+.brand{font:600 15px/1 Montserrat,sans-serif;letter-spacing:.02em;color:var(--taupe);margin:0 0 14px}
+h1{font:500 clamp(34px,8vw,46px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--muted);margin:0 auto;max-width:46ch;font-size:15px}
+.sig{font:italic 500 19px/1.3 "Cormorant Garamond",Georgia,serif;color:var(--taupe);margin:14px 0 0}
+section{background:var(--sand);border-radius:14px;padding:22px 18px 8px;margin:0 0 16px}
+h2{font:600 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 16px;display:flex;gap:10px;align-items:baseline}
+h2 span{font:600 13px/1 Montserrat,sans-serif;color:var(--gold)}
+.q{margin:0 0 18px}
+.q>label,.q>.lab{display:block;font-weight:600;font-size:14px;margin:0 0 7px}
+.req{color:var(--gold)}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],textarea,select{
+ width:100%;font:16px Montserrat,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);
+ border-radius:10px;padding:12px 13px;min-height:48px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border:1px solid var(--line);
+ border-radius:999px;background:var(--field);font-size:14px;transition:background .15s,border-color .15s}
+.chips input:checked+span{background:var(--taupe);border-color:var(--taupe);color:#fff}
+.chips input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.tier span{flex-direction:column;align-items:flex-start;border-radius:12px;padding:10px 15px}
+.tier small{font-size:12px;opacity:.8}
+.hint{font-size:13px;color:var(--muted);margin:-4px 0 16px}
+.rank{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px 10px;align-items:center;font-size:14px}
+.rank select{min-height:44px;padding:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--gold);
+ padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;display:inline-flex;justify-content:center;align-items:center;min-height:52px;border-radius:12px;border:0;
+ font:600 16px Montserrat,sans-serif;cursor:pointer;text-decoration:none}
+.go{background:#25d366;color:#0b2e17}
+.copy{flex:0 0 auto;padding:0 16px;background:var(--sand);color:var(--ink);border:1px solid var(--line)}
+.err{color:#b3261e;font-size:13px;margin:6px 0 0;display:none}
+.bad .err{display:block}.bad input{border-color:#b3261e}
+#done{display:none;text-align:center;font-size:14px;color:var(--muted);margin:10px 0 0}
+footer{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <p class="brand">ANDALUZ TRAITEUR</p>
+ <h1>Parlez-nous de votre événement</h1>
+ <p class="lead">Quelques minutes suffisent. Vos réponses nous permettent de vous adresser une proposition claire, adaptée à votre événement et à votre budget.</p>
+ <p class="sig">Cuisine marocaine et internationale</p>
+</header>
+
+<form id="f" novalidate>
+<section data-s="Vos coordonnées">
+ <h2><span>1</span>Vos coordonnées</h2>
+ <div class="q" id="q-nom"><label for="nom">Nom et prénom <span class="req">*</span></label><input type="text" id="nom" data-l="Nom" autocomplete="name"><p class="err">Merci d'indiquer votre nom.</p></div>
+ <div class="q"><label for="soc">Société / organisme (le cas échéant)</label><input type="text" id="soc" data-l="Société" autocomplete="organization"></div>
+ <div class="q"><label for="fon">Fonction (le cas échéant)</label><input type="text" id="fon" data-l="Fonction"></div>
+ <div class="q" id="q-tel"><label for="tel">Téléphone / WhatsApp <span class="req">*</span></label><input type="tel" id="tel" data-l="Téléphone" autocomplete="tel" inputmode="tel"><p class="err">Merci d'indiquer un numéro.</p></div>
+ <div class="q"><label for="mail">E-mail</label><input type="email" id="mail" data-l="E-mail" autocomplete="email"></div>
+ <div class="q"><label for="ville">Ville</label><input type="text" id="ville" data-l="Ville"></div>
+ <div class="q"><span class="lab">Comment nous avez-vous connus ?</span><div class="chips" data-l="Nous a connus via" data-o="Instagram|Bouche-à-oreille|Google / site internet|Déjà client|Autre" data-t="checkbox"></div></div>
+</section>
+
+<section data-s="Votre événement">
+ <h2><span>2</span>Votre événement</h2>
+ <div class="q"><span class="lab">Type d'événement</span><div class="chips" data-l="Type" data-o="Mariage|Fiançailles|Henné|Aqiqa / Sbou3|Anniversaire|Fête familiale|Événement d'entreprise|Séminaire / conférence|Inauguration|Autre" data-t="checkbox"></div></div>
+ <div class="q"><label for="d1">Date souhaitée</label><input type="date" id="d1" data-l="Date souhaitée"></div>
+ <div class="q"><label for="d2">Date alternative (si possible)</label><input type="date" id="d2" data-l="Date alternative"></div>
+ <div class="q"><label for="h">Heure de début et heure de fin</label><input type="text" id="h" data-l="Horaires" placeholder="ex. 20h – 2h"></div>
+ <div class="q"><label for="adr">Adresse du lieu</label><input type="text" id="adr" data-l="Adresse"></div>
+ <div class="q"><label for="lieu">Type de lieu</label><input type="text" id="lieu" data-l="Type de lieu" placeholder="salle, domicile, villa, hôtel, bureaux…"></div>
+ <div class="q"><span class="lab">Intérieur ou extérieur ?</span><div class="chips" data-l="Intérieur / extérieur" data-o="Intérieur|Extérieur|Les deux" data-t="radio"></div></div>
+ <div class="q"><label for="acc">Accès (étage, ascenseur, parking pour livraison)</label><input type="text" id="acc" data-l="Accès"></div>
+ <div class="q"><span class="lab">Une cuisine ou un espace office est-il disponible sur place ?</span><div class="chips" data-l="Cuisine sur place" data-o="Oui|Non|Je ne sais pas" data-t="radio"></div></div>
+</section>
+
+<section data-s="Vos invités">
+ <h2><span>3</span>Vos invités</h2>
+ <div class="q"><label for="pers">Nombre de personnes</label><input type="number" id="pers" data-l="Nombre de personnes" inputmode="numeric" min="1"></div>
+ <div class="q"><label for="tab">Nombre de tables envisagé</label><input type="number" id="tab" data-l="Nombre de tables" inputmode="numeric" min="1"></div>
+ <div class="q"><label for="reg">Invités avec un régime particulier (végétarien, sans gluten…) et nombre</label><input type="text" id="reg" data-l="Régimes particuliers"></div>
+ <div class="q"><label for="all">Allergies alimentaires à signaler</label><input type="text" id="all" data-l="Allergies"></div>
+</section>
+
+<section data-s="Formule et niveau de prestation">
+ <h2><span>4</span>Formule et prestation</h2>
+ <div class="q"><span class="lab">Formule souhaitée</span><div class="chips" data-l="Formule" data-o="Dîner / déjeuner servi à table|Buffet|Cocktail dînatoire|Après-midi cocktail|Autre" data-t="checkbox"></div></div>
+ <div class="q"><span class="lab">Niveau de prestation</span><div class="chips tier" data-l="Niveau" data-t="radio"
+  data-o="Essentielle~l'essentiel, bien fait|Signature~la plus demandée, plus de choix et d'options|Prestige~complète et haut de gamme|Je souhaite être conseillé"></div></div>
+</section>
+
+<section data-s="Votre menu">
+ <h2><span>5</span>Votre menu</h2>
+ <p class="hint">Le détail des plats figure dans notre carte des menus, que nous vous transmettons sur demande.</p>
+ <div class="q"><span class="lab">Entrée</span><div class="chips" data-l="Entrée" data-o="Salades|Pastilla|Salades et pastilla" data-t="radio"></div></div>
+ <div class="q"><span class="lab">Nombre de plats principaux</span><div class="chips" data-l="Plats principaux" data-o="Un plat|Deux plats" data-t="radio"></div></div>
+ <div class="q"><span class="lab">Dessert</span><div class="chips" data-l="Dessert" data-o="Fruits standard|Entremets|Glace" data-t="checkbox"></div></div>
+ <div class="q"><label for="inc">Plats incontournables pour vous</label><textarea id="inc" data-l="Plats incontournables"></textarea></div>
+ <div class="q"><label for="evi">Plats ou ingrédients à éviter</label><textarea id="evi" data-l="À éviter"></textarea></div>
+</section>
+
+<section data-s="Services et options">
+ <h2><span>6</span>Services et options</h2>
+ <div class="q"><div class="chips" data-l="Options" data-t="checkbox" data-o="Personnel de service (serveurs)|Maître d'hôtel|Vaisselle et nappage|Vaisselle et nappage haut de gamme|Mobilier (tables, chaises)|Mobilier haut de gamme|Décoration florale naturelle des tables|Décoration florale artificielle des tables|Cérémonie du thé|Bar à mocktails|Station café (espresso, cappuccino)|Buffet de desserts|Autre"></div></div>
+</section>
+
+<section data-s="Votre budget">
+ <h2><span>7</span>Votre budget</h2>
+ <div class="q"><span class="lab">Budget indicatif par table (environ 10 personnes)</span><div class="chips" data-l="Budget par table" data-o="Moins de 5 000 DH|De 5 000 à 7 000 DH|Plus de 7 000 DH" data-t="radio"></div></div>
+ <div class="q"><label for="bg">Ou budget global (DH)</label><input type="text" id="bg" data-l="Budget global" inputmode="numeric"></div>
+ <div class="q"><span class="lab">Classez vos priorités (1 = la plus importante)</span>
+  <div class="rank" id="rank"></div></div>
+</section>
+
+<section data-s="Entreprises et administrations">
+ <h2><span>8</span>Entreprises et administrations</h2>
+ <div class="q"><label for="rs">Raison sociale à facturer</label><input type="text" id="rs" data-l="Raison sociale"></div>
+ <div class="q"><label for="ice">ICE</label><input type="text" id="ice" data-l="ICE" inputmode="numeric"></div>
+ <div class="q"><span class="lab">Bon de commande nécessaire ?</span><div class="chips" data-l="Bon de commande" data-o="Oui|Non" data-t="radio"></div></div>
+ <div class="q"><label for="cj">Personne à contacter le jour de l'événement</label><input type="text" id="cj" data-l="Contact jour J"></div>
+</section>
+
+<section data-s="Informations complémentaires">
+ <h2><span>9</span>Informations complémentaires</h2>
+ <div class="q"><label for="th">Thème ou couleurs de l'événement</label><input type="text" id="th" data-l="Thème / couleurs"></div>
+ <div class="q"><label for="pr">Autres prestataires déjà retenus (salle, décorateur, orchestre…)</label><input type="text" id="pr" data-l="Autres prestataires"></div>
+ <div class="q"><label for="rq">Remarques ou demandes particulières</label><textarea id="rq" data-l="Remarques"></textarea></div>
+</section>
+</form>
+
+<footer>Andaluz Traiteur — enseigne commerciale de la société Novactus SARL<br>WhatsApp : +212 6 68 64 05 40 · Instagram @andaluztraiteur</footer>
+</div>
+
+<div class="bar"><div class="in">
+ <a class="btn go" id="send" href="https://wa.me/212668640540">Envoyer sur WhatsApp</a>
+ <button class="btn copy" type="button" id="cp">Copier</button>
+</div><p id="done"></p></div>
+
+<script>
+{
+const PHONE='212668640540';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let n=0;
+document.querySelectorAll('.chips').forEach(g=>{
+ const t=g.dataset.t,name='g'+(n++);
+ g.innerHTML=g.dataset.o.split('|').map(o=>{const [v,d]=o.split('~');
+  return `<label><input type="${t}" name="${name}" value="${esc(v)}"><span>${esc(v)}${d?`<small>${esc(d)}</small>`:''}</span></label>`}).join('');
+});
+const prio=['Qualité et choix du menu','Présentation et décoration','Qualité du service','Prix'];
+document.getElementById('rank').innerHTML=prio.map((p,i)=>`<label for="r${i}">${esc(p)}</label><select id="r${i}" data-p="${esc(p)}"><option value="">–</option>${[1,2,3,4].map(k=>`<option>${k}</option>`).join('')}</select>`).join('');
+
+const val=el=>{
+ if(el.type==='date'&&el.value){const [y,m,d]=el.value.split('-');return `${d}/${m}/${y}`}
+ return el.value.trim()};
+function build(){
+ const out=['*Fiche de recueil des besoins – Andaluz Traiteur*'];
+ document.querySelectorAll('section').forEach(s=>{
+  const lines=[];
+  s.querySelectorAll('[data-l]').forEach(el=>{
+   let v='';
+   if(el.classList.contains('chips'))v=[...el.querySelectorAll('input:checked')].map(i=>i.value).join(', ');
+   else v=val(el);
+   if(v)lines.push(`${el.dataset.l} : ${v}`);
+  });
+  const r=[...s.querySelectorAll('#rank select')].filter(x=>x.value).sort((a,b)=>a.value-b.value).map(x=>`${x.value}. ${x.dataset.p}`);
+  if(r.length)lines.push('Priorités : '+r.join(' / '));
+  if(lines.length)out.push('','*'+s.dataset.s+'*',...lines);
+ });
+ return out.join('\n');
+}
+function check(){
+ let ok=true;
+ [['nom','q-nom'],['tel','q-tel']].forEach(([i,q])=>{
+  const bad=!document.getElementById(i).value.trim();
+  document.getElementById(q).classList.toggle('bad',bad);
+  if(bad&&ok){ok=false;document.getElementById(i).focus();document.getElementById(q).scrollIntoView({block:'center'})}
+ });
+ return ok;
+}
+const send=document.getElementById('send'),done=document.getElementById('done');
+const refresh=()=>{send.href=`https://wa.me/${PHONE}?text=${encodeURIComponent(build())}`};
+document.getElementById('f').addEventListener('input',refresh);
+document.getElementById('f').addEventListener('change',refresh);
+document.getElementById('f').addEventListener('submit',e=>e.preventDefault());
+send.addEventListener('click',e=>{
+ if(!check()){e.preventDefault();return}
+ refresh();
+ done.style.display='block';
+ done.textContent='WhatsApp va s’ouvrir avec vos réponses : il vous reste à appuyer sur Envoyer.';
+});
+document.getElementById('cp').addEventListener('click',async()=>{
+ if(!check())return;
+ try{await navigator.clipboard.writeText(build());done.textContent='Réponses copiées. Collez-les dans un message WhatsApp au +212 6 68 64 05 40.'}
+ catch(_){done.textContent='Copie impossible ici. Utilisez le bouton WhatsApp.'}
+ done.style.display='block';
+});
+refresh();
+}
+</script>
+</body>
+</html>
